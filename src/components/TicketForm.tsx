@@ -1,4 +1,4 @@
-import { createEffect, createSignal, For, Show } from "solid-js";
+import { createSignal, For, Show } from "solid-js";
 import {
   addTicket,
   clearEditingTicket,
@@ -7,21 +7,13 @@ import {
 } from "../stores/ticketStore";
 
 export default function TicketForm() {
-  const [title, setTitle] = createSignal("");
-  const [description, setDescription] = createSignal("");
-  const [priority, setPriority] = createSignal<"1" | "2" | "3">("1");
-
-  createEffect(() => {
-    const ticket = editingTicket();
-
-    if (ticket) {
-      setTitle(ticket.title);
-      setDescription(ticket.description);
-      setPriority(ticket.priority);
-    } else {
-      clearForm();
-    }
-  });
+  const [title, setTitle] = createSignal(() => editingTicket()?.title ?? "");
+  const [description, setDescription] = createSignal(
+    () => editingTicket()?.description ?? "",
+  );
+  const [priority, setPriority] = createSignal<"1" | "2" | "3">(
+    () => editingTicket()?.priority ?? "1",
+  );
 
   const priorityLabels = {
     1: "Low",

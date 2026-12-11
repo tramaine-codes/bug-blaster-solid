@@ -1,83 +1,86 @@
-import { createStore, produce } from "solid-js/store";
+import { createStore } from "solid-js";
 
 export interface Ticket {
-  readonly id: string;
-  readonly title: string;
   readonly description: string;
+  readonly id: string;
   readonly priority: "1" | "2" | "3";
+  readonly title: string;
 }
 
 export interface TicketState {
-  tickets: Array<Ticket>;
   editingTicket?: Ticket;
   sortPreference: "High to Low" | "Low to High";
+  tickets: Array<Ticket>;
 }
 
 const ticketStore = createStore<TicketState>({
-  tickets: [],
   sortPreference: "High to Low",
+  tickets: [],
 });
 const [store, setStore] = ticketStore;
 
 export const tickets = () => store.tickets;
 
 export const addTicket = (newTicket: Ticket) => {
-  setStore("tickets", store.tickets.length, newTicket);
-  sortTickets();
+  setStore((state) => {
+    state.tickets.push(newTicket);
+    sortTickets(state);
+  });
 };
 
 export const updateTicket = (updatedTicket: Ticket) => {
-  setStore(
-    "tickets",
-    (ticket) => ticket.id === updatedTicket.id,
-    updatedTicket,
-  );
-  setStore("editingTicket", undefined);
-  sortTickets();
+  setStore((state) => {
+    const index = state.tickets.findIndex(
+      (ticket) => ticket.id === updatedTicket.id,
+    );
+
+    if (index !== -1) {
+      state.tickets[index] = updatedTicket;
+    }
+
+    state.editingTicket = undefined;
+    sortTickets(state);
+  });
 };
 
 export const deleteTicket = (deletedTicket: Ticket) => {
-  if (store.editingTicket?.id === deletedTicket.id) {
-    setStore("editingTicket", undefined);
-  }
+  setStore((state) => {
+    if (state.editingTicket?.id === deletedTicket.id) {
+      state.editingTicket = undefined;
+    }
 
-  setStore("tickets", (currentTickets) =>
-    currentTickets.filter(({ id }) => id !== deletedTicket.id),
-  );
+    state.tickets = state.tickets.filter(({ id }) => id !== deletedTicket.id);
+  });
 };
 
 export const editingTicket = () => store.editingTicket;
 
 export const setEditingTicket = (ticket: Ticket) => {
-  clearEditingTicket();
-  setStore("editingTicket", ticket);
+  setStore((state) => {
+    state.editingTicket = ticket;
+  });
 };
 
-export const clearEditingTicket = () => setStore("editingTicket", undefined);
+export const clearEditingTicket = () =>
+  setStore((state) => {
+    state.editingTicket = undefined;
+  });
 
 export const sortPreference = () => store.sortPreference;
 
 export const setSortPreference = (
   sortPreference: TicketState["sortPreference"],
 ) => {
-  setStore("sortPreference", sortPreference);
-  sortTickets();
+  setStore((state) => {
+    state.sortPreference = sortPreference;
+    sortTickets(state);
+  });
 };
 
-const sortTickets = () => {
-  if (sortPreference() === "High to Low") {
-    setStore(
-      "tickets",
-      produce((currentTickets) =>
-        currentTickets.sort((x, y) => y.priority.localeCompare(x.priority)),
-      ),
-    );
+const sortTickets = (state: TicketState) => {
+  if (state.sortPreference === "High to Low") {
+    state.tickets.sort((x, y) => y.priority.localeCompare(x.priority));
   } else {
-    setStore(
-      "tickets",
-      produce((currentTickets) =>
-        currentTickets.sort((x, y) => x.priority.localeCompare(y.priority)),
-      ),
-    );
+    state.tickets.sort((x, y) => x.priority.localeCompare(y.priority));
   }
 };

@@ -8,7 +8,7 @@ interface TicketItemProps {
   readonly ticket: Ticket;
 }
 
-export default function TicketItem({ ticket }: TicketItemProps) {
+export default function TicketItem(props: TicketItemProps) {
   const priorityClass = {
     1: "priority-low",
     2: "priority-medium",
@@ -17,20 +17,24 @@ export default function TicketItem({ ticket }: TicketItemProps) {
 
   return (
     <div class="ticket-item">
-      <div class={`priority-dot ${priorityClass[ticket.priority]}`} />
+      <div class={`priority-dot ${priorityClass[props.ticket.priority]}`} />
 
-      <h3>{ticket.title}</h3>
+      <h3>{props.ticket.title}</h3>
 
-      <p>{ticket.description}</p>
+      <p>{props.ticket.description}</p>
 
-      <button type="button" class="button" onClick={() => deleteTicket(ticket)}>
+      <button
+        type="button"
+        class="button"
+        onClick={() => deleteTicket(props.ticket)}
+      >
         Delete
       </button>
 
       <button
         type="button"
         class="button"
-        onClick={() => setEditingTicket(ticket)}
+        onClick={() => setEditingTicket(props.ticket)}
       >
         Edit
       </button>
