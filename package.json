@@ -3,14 +3,14 @@
     "fsevents@2.3.3": true
   },
   "dependencies": {
-    "@solidjs/web": "2.0.5",
-    "solid-js": "2.0.5"
+    "@solidjs/web": "2.0.6",
+    "solid-js": "2.0.6"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
+    "@biomejs/biome": "2.6.12",
     "@solidjs/vite-plugin": "3.0.1",
     "typescript": "7.1.2",
-    "vite": "8.4.4"
+    "vite": "8.4.6"
   },
   "name": "bug-blaster-solid",
   "private": true,
